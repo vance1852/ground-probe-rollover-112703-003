@@ -1,0 +1,54 @@
+{
+  "P1": {
+    "area": [
+      "west"
+    ],
+    "short_code": true,
+    "wakes": [
+      0,
+      60,
+      120,
+      180,
+      240
+    ]
+  },
+  "P2": {
+    "area": [
+      "west"
+    ],
+    "short_code": false,
+    "wakes": [
+      20,
+      80,
+      140,
+      200,
+      260
+    ]
+  },
+  "P3": {
+    "area": [
+      "west-edge"
+    ],
+    "short_code": false,
+    "wakes": [
+      90,
+      150,
+      210
+    ]
+  },
+  "P4": {
+    "area": [
+      "east"
+    ],
+    "short_code": false,
+    "wakes": [
+      0,
+      90,
+      180,
+      270
+    ]
+  },
+  "desk": {
+    "kind": "watch"
+  }
+}

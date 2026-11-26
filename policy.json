@@ -1,0 +1,48 @@
+{
+  "areas": {
+    "west": {
+      "max_gap": 100,
+      "equivalents": [
+        "P1",
+        "P2"
+      ]
+    },
+    "west-edge": {
+      "max_gap": 120,
+      "equivalents": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "east": {
+      "max_gap": 130,
+      "equivalents": [
+        "P4"
+      ]
+    }
+  },
+  "profiles": {
+    "water-40": {
+      "code": 7,
+      "sample_s": 30,
+      "threshold": 40,
+      "mode": "continuous",
+      "duration_s": 600
+    },
+    "water-50": {
+      "code": 7,
+      "sample_s": 90,
+      "threshold": 50,
+      "mode": "consecutive",
+      "count": 3
+    },
+    "water-60": {
+      "code": 8,
+      "sample_s": 120,
+      "threshold": 50,
+      "mode": "consecutive",
+      "count": 3
+    }
+  }
+}

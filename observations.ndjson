@@ -1,0 +1,19 @@
+{"seq": 1, "device": "P1", "kind": "reported", "at": 0, "rev": "water-40", "segment": "s1", "after_sample": 0}
+{"seq": 2, "device": "P2", "kind": "reported", "at": 0, "rev": "water-40", "segment": "s8", "after_sample": 0}
+{"seq": 3, "device": "P4", "kind": "reported", "at": 0, "rev": "water-40", "segment": "s6", "after_sample": 0}
+{"seq": 4, "device": "desk", "kind": "open_alert", "at": 0, "id": "A-18", "area": "west", "claimed_from": -600, "type": "continuous", "source": "P1", "profile": "water-40"}
+{"seq": 5, "device": "desk", "kind": "propose", "at": 4, "targets": {"P1": "water-50", "P2": "water-60", "P4": "water-50"}, "order": "R7"}
+{"seq": 6, "device": "P1", "kind": "wake", "at": 60, "through": 66}
+{"seq": 7, "device": "P1", "kind": "staged", "at": 63, "fields": ["threshold"], "order": "R7", "refs": [5, 6]}
+{"seq": 8, "device": "P2", "kind": "sample", "at": 65, "segment": "s8", "sample_id": 2, "rev": "water-40", "water_mm": 48}
+{"seq": 9, "device": "P2", "kind": "wake", "at": 80, "through": 86}
+{"seq": 10, "device": "P2", "kind": "link", "at": 83, "up": false}
+{"seq": 11, "device": "P3", "kind": "sample", "at": 90, "segment": "s0", "sample_id": 1, "rev": "water-40", "water_mm": 20}
+{"seq": 12, "device": "P4", "kind": "wake", "at": 90, "through": 96}
+{"seq": 13, "device": "P4", "kind": "sample", "at": 95, "segment": "s6", "sample_id": 4, "rev": "water-40", "water_mm": 17}
+{"seq": 14, "device": "P1", "kind": "sample", "arrived": 127, "at": 72, "segment": "s1", "sample_id": 7, "code": 7, "water_mm": 44}
+{"seq": 15, "device": "P1", "kind": "sample", "arrived": 129, "at": 123, "segment": "s1", "sample_id": 9, "code": 7, "water_mm": 52}
+{"seq": 16, "device": "P1", "kind": "reported", "at": 130, "applied_at": 121, "rev": "water-50", "segment": "s1", "after_sample": 8, "order": "R7", "refs": [7, 14, 15]}
+{"seq": 17, "device": "P2", "kind": "sample", "arrived": 155, "at": 108, "segment": "s8", "sample_id": 3, "rev": "water-40", "water_mm": 49, "refs": [8]}
+{"seq": 18, "device": "P1", "kind": "sample", "at": 215, "segment": "s1", "sample_id": 10, "code": 7, "water_mm": 49, "refs": [16]}
+{"seq": 19, "device": "P2", "kind": "link", "at": 251, "up": true}
