@@ -15,5 +15,14 @@
 {"seq": 15, "device": "P1", "kind": "sample", "arrived": 129, "at": 123, "segment": "s1", "sample_id": 9, "code": 7, "water_mm": 52}
 {"seq": 16, "device": "P1", "kind": "reported", "at": 130, "applied_at": 121, "rev": "water-50", "segment": "s1", "after_sample": 8, "order": "R7", "refs": [7, 14, 15]}
 {"seq": 17, "device": "P2", "kind": "sample", "arrived": 155, "at": 108, "segment": "s8", "sample_id": 3, "rev": "water-40", "water_mm": 49, "refs": [8]}
-{"seq": 18, "device": "P1", "kind": "sample", "at": 215, "segment": "s1", "sample_id": 10, "code": 7, "water_mm": 49, "refs": [16]}
-{"seq": 19, "device": "P2", "kind": "link", "at": 251, "up": true}
+{"seq": 18, "device": "P4", "kind": "sample", "at": 125, "segment": "s6", "sample_id": 5, "rev": "water-40", "water_mm": 17}
+{"seq": 19, "device": "P4", "kind": "sample", "at": 155, "segment": "s6", "sample_id": 6, "rev": "water-40", "water_mm": 16}
+{"seq": 20, "device": "P4", "kind": "sample", "at": 185, "segment": "s6", "sample_id": 7, "rev": "water-40", "water_mm": 17}
+{"seq": 21, "device": "P1", "kind": "sample", "at": 215, "segment": "s1", "sample_id": 10, "code": 7, "water_mm": 49, "refs": [16]}
+{"seq": 22, "device": "P4", "kind": "sample", "at": 215, "segment": "s6", "sample_id": 8, "rev": "water-40", "water_mm": 16}
+{"seq": 23, "device": "P4", "kind": "sample", "at": 245, "segment": "s6", "sample_id": 9, "rev": "water-40", "water_mm": 16}
+{"seq": 24, "device": "P2", "kind": "link", "at": 251, "up": true}
+{"seq": 25, "device": "P2", "kind": "wake", "at": 260, "through": 266}
+{"seq": 26, "device": "P4", "kind": "reported", "at": 271, "applied_at": 270, "rev": "water-50", "segment": "s6", "after_sample": 9, "order": "R7", "refs": [5, 13, 22]}
+{"seq": 27, "device": "P4", "kind": "sample", "at": 272, "segment": "s6", "sample_id": 10, "rev": "water-50", "water_mm": 16, "refs": [26]}
+{"seq": 28, "device": "P4", "kind": "sample", "at": 362, "segment": "s6", "sample_id": 11, "rev": "water-50", "water_mm": 18, "refs": [26]}
