@@ -2,11 +2,13 @@
 
 import argparse
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
 
 
 def read(name):
@@ -89,8 +91,13 @@ def main():
     if args.listen is None:
         print(f"读取 {len(read('devices.json'))} 个设备或来源和 {len(rows)} 条观测")
         return
-    with make_server(rows, args.listen) as server:
-        print(f"监听 127.0.0.1:{server.server_port}", flush=True)
+    from watchdesk.server import StationService, create_server
+
+    service = StationService.from_files(ROOT, args.scene)
+    server = create_server(service, args.listen)
+    with server:
+        print(f"值守工作台监听 http://127.0.0.1:{server.server_port}", flush=True)
+        print("兼容 /devices、/events、transport-only POST /commands；新 API 见 /api/snapshot", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

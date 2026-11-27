@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>园区积水探头值守台</title>
+  <style>
+    :root {
+      --bg: #f5f7fa; --card: #fff; --ink: #172033; --muted: #667085;
+      --line: #d9e0ea; --blue: #175cd3; --green: #067647; --green-bg: #ecfdf3;
+      --red: #b42318; --red-bg: #fef3f2; --amber: #b54708; --amber-bg: #fffaeb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    header { padding: 18px 24px; background: #102a56; color: white; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    header h1 { font-size: 19px; margin: 0; }
+    header .spacer { flex: 1; }
+    input, select, button, textarea { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: white; color: var(--ink); }
+    button { cursor: pointer; background: var(--blue); color: white; border-color: var(--blue); font-weight: 600; }
+    button.secondary { background: white; color: var(--blue); }
+    main { padding: 20px 24px 60px; max-width: 1440px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .area.protected { border-left: 5px solid var(--green); }
+    .area.manual_patrol_required { border-left: 5px solid var(--red); }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+    .badge.green { color: var(--green); background: var(--green-bg); }
+    .badge.red { color: var(--red); background: var(--red-bg); }
+    .badge.amber { color: var(--amber); background: var(--amber-bg); }
+    .muted { color: var(--muted); }
+    pre { background: #0b1220; color: #dbe7ff; padding: 12px; border-radius: 10px; overflow: auto; font-family: var(--mono); font-size: 12px; max-height: 360px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid #eef1f5; }
+    th { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+    .row > label { min-width: 72px; color: var(--muted); }
+    textarea { width: 100%; min-height: 64px; font-family: var(--mono); }
+    .full { grid-column: 1 / -1; }
+    .reason { margin: 8px 0; }
+    .tiny { font-size: 12px; }
+    ul { margin: 6px 0; padding-left: 20px; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #101828; color: white; padding: 10px 14px; border-radius: 10px; opacity: 0; transition: opacity .2s; max-width: 520px; }
+    .toast.show { opacity: .96; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>园区露天停放区 · 积水探头值守与换版台</h1>
+  <span class="muted" style="color:#c8d6f5">证据优先，未证实新版不进入值班承诺</span>
+  <div class="spacer"></div>
+  <label>场站时间 <input id="at" placeholder="默认回放末端" style="width:110px"></label>
+  <button class="secondary" onclick="load()">刷新</button>
+</header>
+<main>
+  <section class="grid" id="areas"></section>
+
+  <section class="grid" style="margin-top:14px">
+    <div class="card">
+      <h2>可查询告警</h2>
+      <div id="alerts" class="tiny muted">加载中…</div>
+    </div>
+    <div class="card">
+      <h2>当前采样空缺</h2>
+      <div id="gaps" class="tiny muted">加载中…</div>
+    </div>
+    <div class="card">
+      <h2>设备证据状态</h2>
+      <div id="devices" class="tiny muted">加载中…</div>
+    </div>
+  </section>
+
+  <section class="grid" style="margin-top:14px">
+    <div class="card">
+      <h2>策划 / 条件批准下一次换版</h2>
+      <div class="row"><label>片区</label><select id="area"></select></div>
+      <div class="row"><label>配置</label><select id="profile"></select></div>
+      <div class="row"><label>单号</label><input id="order" placeholder="留空自动 R8..." style="flex:1"></div>
+      <div class="row"><label>计划时间</label><input id="planAt" placeholder="250" style="width:120px"><span class="muted tiny">当前场景末端为 362；此时 west 已需巡看，试填 250 可看交错批准</span></div>
+      <div class="row"><label>接收窗</label><textarea id="windows">{"P1":400,"P2":410}</textarea></div>
+      <button onclick="planMigration()">校验并条件批准</button>
+      <pre id="planResult" style="margin-top:12px">结果将显示在这里</pre>
+    </div>
+
+    <div class="card">
+      <h2>推进确定性模拟探头</h2>
+      <p class="muted tiny">模拟探头只在自己的 6 秒窗口接收；可演示 staged 部分字段、ACK 丢失、reported 生效摘要和换版后遥测。</p>
+      <div class="row"><label>推进到</label><input id="tickTo" value="416" style="width:120px"><button onclick="advance()">advance</button></div>
+      <div class="row"><label>设备</label><input id="simDevice" value="P2" style="width:90px">
+        <label>断链/恢复</label>
+        <button class="secondary" onclick="setLink(false)">link down</button>
+        <button class="secondary" onclick="setLink(true)">link up + 冲缓存</button>
+      </div>
+      <div class="row"><label>ACK 丢失</label><input type="checkbox" id="ackLost"></div>
+      <button class="secondary" onclick="setBehavior()">应用模拟行为</button>
+      <pre id="simResult" style="margin-top:12px">模拟事件将显示在这里</pre>
+    </div>
+
+    <div class="card">
+      <h2>证据冲突 / 缺失与换版等待项</h2>
+      <div id="issues" class="tiny muted">加载中…</div>
+    </div>
+  </section>
+
+  <section class="card full" style="margin-top:14px">
+    <h2>原始 JSON 快照</h2>
+    <pre id="raw">加载中…</pre>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+let snapshot = null;
+async function api(path, options) {
+  const reply = await fetch(path, options);
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.error || reply.status);
+  return data;
+}
+function atQuery() { const v = document.getElementById('at').value.trim(); return v ? `?at=${encodeURIComponent(v)}` : ''; }
+function toast(message) {
+  const el = document.getElementById('toast'); el.textContent = message; el.classList.add('show');
+  clearTimeout(window.__toast); window.__toast = setTimeout(() => el.classList.remove('show'), 3500);
+}
+function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function badge(text, cls) { return `<span class="badge ${cls}">${esc(text)}</span>`; }
+
+async function loadOptions() {
+  const [policy, devices] = await Promise.all([api('/api/policy'), api('/api/devices')]);
+  document.getElementById('area').innerHTML = Object.keys(policy.areas).map(a => `<option>${a}</option>`).join('');
+  document.getElementById('profile').innerHTML = Object.entries(policy.profiles).map(([k,p]) => `<option value="${k}">${k} · ${p.sample_s}s · 阈值${p.threshold} · ${p.mode}</option>`).join('');
+  document.getElementById('area').onchange = syncWindowTemplate;
+  window.__policy = policy; window.__devices = devices;
+  syncWindowTemplate();
+}
+function syncWindowTemplate() {
+  const area = document.getElementById('area').value;
+  const members = window.__policy.areas[area].equivalents;
+  const obj = {}; members.forEach((d,i) => obj[d] = 400 + i * 10);
+  document.getElementById('windows').value = JSON.stringify(obj);
+}
+function render(snap) {
+  snapshot = snap;
+  document.getElementById('areas').innerHTML = snap.areas.map(a => `
+    <div class="card area ${a.status}">
+      <h2>${esc(a.area)} ${a.protected ? badge('按承诺值守','green') : badge('需人工巡看','red')}</h2>
+      <div class="muted tiny">最长无有效观测 ${a.max_gap}s；等效探头 ${a.equivalents.map(esc).join('、')}</div>
+      <p class="reason">${esc(a.reason)}</p>
+      <p><strong>处置：</strong>${esc(a.recommended_action)}</p>
+      <div class="tiny">${a.protected_by.length ? `当前由 <strong>${a.protected_by.map(esc).join('、')}</strong> 保护至 ${a.valid_until}s` : `未证实新版覆盖不得计入；P3 等局部设备不能替代本片区清单`}</div>
+      ${!a.protected ? `<div class="row" style="margin-top:10px"><button class="secondary" onclick="patrol('${a.area}')">记录 ${esc(a.area)} 人工巡看完成</button></div>` : ''}
+    </div>`).join('');
+
+  document.getElementById('alerts').innerHTML = `<table><tbody>${snap.alerts.map(a => `
+    <tr><td><strong>${esc(a.id)}</strong><br>${badge(a.state || a.status, (a.state||'').includes('retain') ? 'amber' : 'red')}</td>
+    <td>${esc(a.area || '')} ${esc(a.type || '')} ${esc(a.profile || '')}
+      <ul>${(a.retention_reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}
+      ${(a.update_basis||[]).map(r=>`<li>可更新：${esc(r)}</li>`).join('')}</ul></td></tr>`).join('')}</tbody></table>`;
+
+  document.getElementById('gaps').innerHTML = snap.gaps.filter(g=>g.open).map(g => `
+    <p>• <strong>${esc(g.device)}</strong> ${esc(g.type)}<br><span class="muted">${esc(g.message)}</span></p>`).join('') || '无当前空缺';
+
+  document.getElementById('devices').innerHTML = `<table><tbody>${snap.devices.map(d => {
+    const sim = (snap.simulator || {})[d.device] || {};
+    return `
+    <tr><td><strong>${esc(d.device)}</strong><br><span class="muted">${esc((d.areas||[]).join(','))} · ${d.link_up ? '链路通' : '断链'} · ${d.short_code ? '短码机型' : '完整 rev 机型'}${sim.battery_percent != null ? ` · 电量 ${sim.battery_percent}%` : ''}</span></td>
+    <td>生效：${esc(d.proven_effective_rev || '未证实')}${sim.sample_s ? `<br>采样周期：${sim.sample_s}s（${Math.round(sim.samples_per_hour)}/小时）` : ''}<br>最新：${d.latest_sample ? `${d.latest_sample.at}s / ${esc(d.latest_sample.profile || d.latest_sample.status)} / ${esc(d.latest_sample.water_mm)}mm` : '无'}
+      ${d.open_gaps.length ? `<br>${badge(d.open_gaps.length + ' 个空缺','amber')}` : ''}</td></tr>`;
+  }).join('')}</tbody></table>`;
+
+  document.getElementById('issues').innerHTML = snap.issues.map(i => `
+    <p>• ${badge(i.severity, i.severity === 'error' ? 'red' : 'amber')} <strong>${esc(i.kind)}</strong><br><span class="muted">${esc(i.message)}</span></p>`).join('') || '无冲突';
+  document.getElementById('raw').textContent = JSON.stringify(snap, null, 2);
+}
+async function load() {
+  try { render(await api('/api/snapshot' + atQuery())); }
+  catch (e) { toast(e.message); }
+}
+async function patrol(area) {
+  try {
+    const atValue = document.getElementById('at').value.trim();
+    const body = { area, result: 'manual patrol completed from console' };
+    if (atValue) body.at = Number(atValue);
+    else if (snapshot) body.at = snapshot.at;
+    body.valid_for_s = Number(prompt('人工巡看临时有效秒数：', '1000')) || 1000;
+    await api('/api/patrols', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    toast(area + ' 巡看依据已记录；若有 held 换版单，可调用 release'); load();
+  } catch (e) { toast(e.message); }
+}
+async function planMigration() {
+  try {
+    const body = {
+      area: document.getElementById('area').value,
+      profile: document.getElementById('profile').value,
+      windows: JSON.parse(document.getElementById('windows').value),
+    };
+    const at = document.getElementById('planAt').value.trim(); if (at) body.at = Number(at);
+    const order = document.getElementById('order').value.trim(); if (order) body.order = order;
+    const result = await api('/api/migrations', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    document.getElementById('planResult').textContent = JSON.stringify({decision:result.decision, devices:result.devices}, null, 2);
+    toast('已生成 ' + result.order + '：' + result.decision); load();
+  } catch (e) { document.getElementById('planResult').textContent = e.message; toast(e.message); }
+}
+async function advance() {
+  try {
+    const to = Number(document.getElementById('tickTo').value);
+    const result = await api('/api/sim/advance', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({to})});
+    document.getElementById('simResult').textContent = JSON.stringify(result.events.map(e=>({seq:e.seq,device:e.device,kind:e.kind,at:e.at,rev:e.rev,fields:e.fields,water_mm:e.water_mm})), null, 2);
+    toast(`模拟推进到 ${to}s，新增 ${result.created} 条证据`); load();
+  } catch (e) { toast(e.message); }
+}
+async function setLink(up) {
+  const device = document.getElementById('simDevice').value.trim();
+  const at = document.getElementById('tickTo').value;
+  try { await api('/api/sim/link', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({device, up, at: Number(at)})}); toast(up ? '链路恢复并冲缓存' : '链路断开'); load(); }
+  catch(e){ toast(e.message); }
+}
+async function setBehavior() {
+  const device = document.getElementById('simDevice').value.trim();
+  const ack_lost = document.getElementById('ackLost').checked;
+  try { await api('/api/sim/behavior', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({device, ack_lost})}); toast('已设置模拟行为'); }
+  catch(e){ toast(e.message); }
+}
+loadOptions().then(load);
+setInterval(() => { if (!document.getElementById('at').value.trim()) load(); }, 5000);
+</script>
+</body>
+</html>
